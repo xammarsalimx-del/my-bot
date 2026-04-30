@@ -3,6 +3,8 @@ from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 import yt_dlp
 import os
 import subprocess
+from flask import Flask
+import threading
 
 TOKEN = '8770442673:AAGpTPcUJnqXWocfXMGsWAt3sTvgIyG2K68'
 bot = telebot.TeleBot(TOKEN)
@@ -91,4 +93,18 @@ def process_name(message):
     except Exception as e:
         bot.send_message(chat_id, f"خطأ: {str(e)}")
 
+# --- السيرفر الوهمي عشان Render ---
+app = Flask(__name__)
+@app.route('/')
+def index():
+    return "Bot is alive!"
+
+def run_web():
+    port = int(os.environ.get("PORT", 8080))
+    app.run(host="0.0.0.0", port=port)
+
+# تشغيل السيرفر في خلفية
+threading.Thread(target=run_web).start()
+
+# تشغيل البوت
 bot.infinity_polling(skip_pending=True)
